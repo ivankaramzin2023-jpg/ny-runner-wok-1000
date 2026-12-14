@@ -151,6 +151,7 @@ class Game {
         this.maxAttempts = 3;
         this.attemptsUsed = 0;
         this.bestScore = 0;
+        this.telegramId = this.parseTelegramIdFromUrl();
 
 
 
@@ -586,6 +587,67 @@ class Game {
 
 
 
+    parseTelegramIdFromUrl() {
+        const searchParams = new URLSearchParams(window.location.search);
+        let raw = searchParams.get('telegram_id');
+        if (!raw && window.location.hash) {
+            const hashParams = new URLSearchParams(window.location.hash.substring(1));
+            raw = hashParams.get('telegram_id');
+        }
+        if (!raw && window.Telegram?.WebApp?.initDataUnsafe?.user?.id) {
+            raw = String(window.Telegram.WebApp.initDataUnsafe.user.id);
+        }
+        if (!raw) return null;
+        const trimmed = raw.trim();
+        if (!/^\d+$/.test(trimmed)) return null;
+        const num = Number(trimmed);
+        return Number.isSafeInteger(num) && num > 0 ? num : null;
+    }
+
+    async sendTestTicket() {
+        const btn = document.getElementById('testTicketApiBtn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'тест...';
+        }
+        const tgIdStr = String(this.telegramId || '0');
+        const scoreStr = String(this.bestScore || this.score || 0);
+        const payload = {
+            category: '758aef82-b829-4664-ba46-02187e423069',
+            title: `Клиент ${tgIdStr}`,
+            field_tg_id: tgIdStr,
+            field_sum_ball: scoreStr,
+            field_name_game: 'Полёт на воке (1000 баллов)'
+        };
+        try {
+            const res = await fetch('https://ramen.flex.fstrk.io/api/ticket/?category=758aef82-b829-4664-ba46-02187e423069', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Token': 'b907321446484d04f4de49d63144f3591d5eea3d'
+                },
+                body: JSON.stringify(payload)
+            });
+            const text = await res.text().catch(() => '');
+            console.log('[Ticket API Test]', res.status, text, payload);
+            if (btn) {
+                btn.textContent = res.ok ? `OK ${res.status}` : `ERR ${res.status}`;
+            }
+        } catch (err) {
+            console.error('[Ticket API Test] error:', err, payload);
+            if (btn) {
+                btn.textContent = 'ERR net';
+            }
+        } finally {
+            setTimeout(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'тест';
+                }
+            }, 4000);
+        }
+    }
+
     bindEvents() {
 
 
@@ -655,6 +717,11 @@ class Game {
 
 
         };
+
+        // 0. Subtle API test button
+        attachButton('testTicketApiBtn', () => {
+            this.sendTestTicket();
+        });
 
 
 

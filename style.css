@@ -1214,3 +1214,36 @@ iframe[src*="netlify"] {
 @keyframes playBtnSpin {
     to { transform: rotate(360deg); }
 }
+
+/* Subtle API test button */
+.test-api-btn {
+    position: absolute;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 2px);
+    right: 8px;
+    z-index: 60;
+    padding: 3px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(5, 68, 154, 0.22);
+    background: rgba(255, 255, 255, 0.45);
+    color: rgba(5, 68, 154, 0.65);
+    font-family: 'Suisse Intl', 'Rubik', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    opacity: 0.6;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: opacity 0.15s ease, transform 0.12s ease;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.test-api-btn:hover,
+.test-api-btn:active {
+    opacity: 0.95;
+}
+
+.test-api-btn:active {
+    transform: scale(0.95);
+}
