@@ -832,7 +832,7 @@ class Game {
             const res = await this.apiRequest('/api/game/claim', {
                 method: 'POST',
                 keepalive: true,
-                primaryTimeoutMs: 4500,
+                primaryTimeoutMs: 6000,
                 body: {
                     telegram_id: this.telegramId,
                     game: BACKEND_CONFIG.gameId,
@@ -1736,7 +1736,14 @@ class Game {
         this.lastScore = finalScore;
         this.bestScore = Math.max(this.bestScore, finalScore);
         this.saveProgress();
-        this.recordServerAttempt(finalScore);
+        const attemptPromise = this.recordServerAttempt(finalScore);
+        if (this.attemptsUsed >= this.maxAttempts && !this.bonusSent) {
+            attemptPromise.then(() => {
+                if (!this.bonusSent) {
+                    this.sendBonusResult(this.bestScore);
+                }
+            });
+        }
 
         // Полная очистка всех геймплейных стейтов (тряска экрана, Santa, объекты) 1:1 как в игра_ловля
         this.resetGameplayState();
