@@ -682,6 +682,10 @@ class Game {
             document.getElementById('hud')?.classList.add('hidden');
             document.getElementById('resultScreen')?.classList.add('hidden');
             document.getElementById('finalScreen')?.classList.remove('hidden');
+        } else if (this.state === 'START') {
+            document.getElementById('finalScreen')?.classList.add('hidden');
+            document.getElementById('resultScreen')?.classList.add('hidden');
+            document.getElementById('startScreen')?.classList.remove('hidden');
         }
     }
 
